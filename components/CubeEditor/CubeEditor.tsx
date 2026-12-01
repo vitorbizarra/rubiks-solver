@@ -2,14 +2,14 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import dynamic from "next/dynamic";
 import {
   RotateCcw,
   ChevronLeft,
-  ChevronRight,
 } from "lucide-react";
 
 import ColorPalette from "./ColorPalette";
+import CubeScene from "./DynamicCubeScene";
+import MovePlayback from "@/components/MovePlayback";
 import ThemeToggle from "@/components/ThemeToggle";
 
 import {
@@ -25,18 +25,6 @@ import type {
 import { validateCube } from "@/lib/cube-validation";
 import { cubeToFacelets } from "@/lib/cube-to-facelets";
 import { getCubeAtMove } from "@/lib/cube-playback";
-
-const CubeScene = dynamic(
-  () => import("./CubeScene"),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="flex h-full items-center justify-center text-sm text-neutral-500">
-        Loading cube...
-      </div>
-    ),
-  }
-);
 
 export default function CubeEditor() {
   const [cube, setCube] = useState(createEmptyCube);
@@ -152,22 +140,6 @@ export default function CubeEditor() {
     setPlaybackStates(null);
     setCurrentMoveIndex(0);
     setSolveError(null);
-  }
-
-  function handlePreviousMove() {
-    setCurrentMoveIndex((current) =>
-      Math.max(0, current - 1)
-    );
-  }
-
-  function handleNextMove() {
-    setCurrentMoveIndex((current) =>
-      Math.min(solution?.length ?? 0, current + 1)
-    );
-  }
-
-  function handleRestartSolution() {
-    setCurrentMoveIndex(0);
   }
 
   return (
@@ -397,107 +369,17 @@ export default function CubeEditor() {
                 </button>
               </div>
 
-              <div className="mt-4 border-t border-neutral-200 pt-5 dark:border-white/[0.07]">
-                <div className="flex items-center justify-between">
-                  <p className="text-xs font-medium text-neutral-700 dark:text-neutral-300">
-                    Solution
-                  </p>
-
-                  <span className="text-xs tabular-nums text-neutral-500">
-                    {currentMoveIndex} / {solution.length} completed
-                  </span>
-                </div>
-
-                {solution.length === 0 ? (
-                  <div className="mt-4 rounded-lg border border-emerald-500/20 bg-emerald-500/[0.06] p-3">
-                    <p className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
-                      Cube already solved
-                    </p>
-                    <p className="mt-1 text-xs text-neutral-600 dark:text-neutral-400">
-                      No moves are necessary.
-                    </p>
-                  </div>
-                ) : currentMoveIndex >= solution.length ? (
-                  <div className="mt-4 rounded-lg border border-emerald-500/20 bg-emerald-500/[0.06] p-3">
-                    <p className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
-                      Solution completed
-                    </p>
-                    <p className="mt-1 text-xs text-neutral-600 dark:text-neutral-400">
-                      All moves have been completed.
-                    </p>
-                  </div>
-                ) : (
-                  <>
-                    <div className="mt-4 rounded-lg bg-neutral-100 p-4 dark:bg-white/[0.05]">
-                      <p className="text-[10px] tracking-[0.15em] text-neutral-500 uppercase">
-                        Current move
-                      </p>
-
-                      <p className="mt-2 text-3xl font-semibold tracking-tight tabular-nums">
-                        {solution[currentMoveIndex]}
-                      </p>
-
-                      <p className="mt-2 text-xs text-neutral-500">
-                        Move {currentMoveIndex + 1} of {solution.length}
-                      </p>
-                    </div>
-
-                    <div className="mt-4 flex gap-2">
-                      <button
-                        type="button"
-                        onClick={handlePreviousMove}
-                        disabled={currentMoveIndex === 0}
-                        className="flex h-10 flex-1 items-center justify-center gap-2 rounded-lg border border-neutral-300 text-xs text-neutral-700 transition hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-30 dark:border-white/10 dark:text-neutral-300 dark:hover:bg-white/[0.06]"
-                      >
-                        <ChevronLeft size={15} />
-                        Previous
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={handleNextMove}
-                        disabled={currentMoveIndex >= solution.length}
-                        className="flex h-10 flex-1 items-center justify-center gap-2 rounded-lg bg-neutral-900 text-xs font-semibold text-white transition hover:bg-neutral-700 disabled:cursor-not-allowed disabled:opacity-30 dark:bg-white dark:text-black dark:hover:bg-neutral-200"
-                      >
-                        Next
-                        <ChevronRight size={15} />
-                      </button>
-                    </div>
-                  </>
-                )}
-
-                {solution.length > 0 && (
-                  <>
-                    <div className="mt-4 flex flex-wrap gap-2">
-                      {solution.map((move, index) => (
-                        <button
-                          key={`${move}-${index}`}
-                          type="button"
-                          onClick={() => setCurrentMoveIndex(index)}
-                          className={`rounded-md border px-3 py-2 text-sm font-medium tabular-nums transition ${index === currentMoveIndex
-                            ? "border-neutral-900 bg-neutral-900 text-white dark:border-white/40 dark:bg-white dark:text-black"
-                            : index < currentMoveIndex
-                              ? "border-neutral-200 bg-neutral-200 text-neutral-500 dark:border-white/10 dark:bg-white/[0.08] dark:text-neutral-500"
-                              : "border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-100 dark:border-white/10 dark:bg-white/[0.03] dark:text-neutral-300 dark:hover:bg-white/[0.08]"
-                            }`}
-                        >
-                          {move}
-                        </button>
-                      ))}
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={handleRestartSolution}
-                      disabled={currentMoveIndex === 0}
-                      className="mt-4 flex items-center gap-2 text-xs text-neutral-500 transition hover:text-neutral-950 disabled:cursor-not-allowed disabled:opacity-30 dark:hover:text-white"
-                    >
-                      <RotateCcw size={13} />
-                      Restart solution
-                    </button>
-                  </>
-                )}
-              </div>
+              <MovePlayback
+                title="Solution"
+                moves={solution}
+                currentIndex={currentMoveIndex}
+                onChange={setCurrentMoveIndex}
+                emptyTitle="Cube already solved"
+                emptyDescription="No moves are necessary."
+                completedTitle="Solution completed"
+                completedDescription="All moves have been completed."
+                restartLabel="Restart solution"
+              />
             </>
           )}
         </aside>
