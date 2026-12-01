@@ -16,7 +16,7 @@ import {
 type CubeFaceProps = {
   face: CubeFaceType;
   colors: (CubeColor | null)[];
-  onStickerClick: (face: CubeFaceType, index: number) => void;
+  onStickerClick?: (face: CubeFaceType, index: number) => void;
   isDark: boolean;
 };
 
@@ -94,7 +94,7 @@ export default function CubeFace({
           (item) => item.id === colors[index]
         );
 
-        const isHovered = hoveredIndex === index;
+        const isHovered = onStickerClick !== undefined && hoveredIndex === index;
 
         return (
           <mesh
@@ -102,6 +102,10 @@ export default function CubeFace({
             position={position}
             quaternion={quaternion}
             onClick={(event) => {
+              if (!onStickerClick) {
+                return;
+              }
+
               event.stopPropagation();
               onStickerClick(face, index);
             }}

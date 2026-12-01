@@ -16,6 +16,26 @@ export function createEmptyCube(): CubeState {
 	};
 }
 
+export const SOLVED_FACE_COLORS: Record<CubeFace, CubeColor> = {
+	U: "white",
+	R: "red",
+	F: "green",
+	D: "yellow",
+	L: "orange",
+	B: "blue",
+};
+
+export function createSolvedCube(): CubeState {
+	return {
+		U: Array(9).fill(SOLVED_FACE_COLORS.U),
+		R: Array(9).fill(SOLVED_FACE_COLORS.R),
+		F: Array(9).fill(SOLVED_FACE_COLORS.F),
+		D: Array(9).fill(SOLVED_FACE_COLORS.D),
+		L: Array(9).fill(SOLVED_FACE_COLORS.L),
+		B: Array(9).fill(SOLVED_FACE_COLORS.B),
+	};
+}
+
 export function paintSticker(
 	cube: CubeState,
 	face: CubeFace,

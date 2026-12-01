@@ -1,6 +1,26 @@
 import { describe, expect, it } from "vitest";
 
-import { createEmptyCube, paintSticker } from "@/lib/cube-state";
+import {
+	SOLVED_FACE_COLORS,
+	createEmptyCube,
+	createSolvedCube,
+	paintSticker,
+} from "@/lib/cube-state";
+import { validateCube } from "@/lib/cube-validation";
+
+describe("createSolvedCube", () => {
+	it("fills every face with its standard color", () => {
+		const cube = createSolvedCube();
+
+		for (const [face, color] of Object.entries(SOLVED_FACE_COLORS)) {
+			expect(cube[face as keyof typeof cube]).toEqual(Array(9).fill(color));
+		}
+	});
+
+	it("produces a valid cube", () => {
+		expect(validateCube(createSolvedCube()).valid).toBe(true);
+	});
+});
 
 describe("createEmptyCube", () => {
 	it("creates six faces with nine unpainted stickers each", () => {
