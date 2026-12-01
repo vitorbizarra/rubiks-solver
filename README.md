@@ -29,6 +29,7 @@ Configure your Rubik's Cube using an interactive 3D editor, validate its configu
 - **Cube Validation** — Verify the cube configuration and detect invalid states before solving.
 - **Automatic Solver** — Generate a solution using the `rubik-solver` package.
 - **Step-by-Step Playback** — Follow the solution move by move with interactive playback controls.
+- **Scramble Generator** — Generate random scrambles of configurable length and follow them move by move from a solved cube.
 - **Light and Dark Themes** — Switch between themes or follow your system preference.
 
 ## Tech Stack

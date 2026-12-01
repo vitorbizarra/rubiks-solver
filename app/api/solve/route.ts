@@ -5,6 +5,8 @@ import {
 	solve,
 } from "rubik-solver";
 
+import { buildMoveStates, splitMoves } from "@/lib/move-states";
+
 let solverInitialized = false;
 
 export async function POST(request: Request) {
@@ -46,25 +48,13 @@ export async function POST(request: Request) {
 			);
 		}
 
-		const moves = solution
-			.trim()
-			.split(/\s+/)
-			.filter(Boolean);
-
-		const playbackCube = Cube.fromString(facelets);
-
-		const states = [playbackCube.asString()];
-
-		for (const move of moves) {
-			playbackCube.move(move);
-			states.push(playbackCube.asString());
-		}
+		const moves = splitMoves(solution);
 
 		return NextResponse.json({
 			solution,
 			moves,
 			moveCount: moves.length,
-			states,
+			states: buildMoveStates(facelets, moves),
 		});
 	} catch {
 		return NextResponse.json(

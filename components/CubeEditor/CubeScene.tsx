@@ -19,7 +19,8 @@ const CAMERA_SETTINGS = {
 
 type CubeSceneProps = {
   cube: CubeState;
-  onStickerClick: (face: CubeFaceType, index: number) => void;
+  /** Omit to render a read-only cube. */
+  onStickerClick?: (face: CubeFaceType, index: number) => void;
 };
 
 function CubeModel({
