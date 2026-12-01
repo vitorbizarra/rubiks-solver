@@ -10,7 +10,6 @@ import {
 import ColorPalette from "./ColorPalette";
 import CubeScene from "./DynamicCubeScene";
 import MovePlayback from "@/components/MovePlayback";
-import ThemeToggle from "@/components/ThemeToggle";
 
 import {
   createEmptyCube,
@@ -143,29 +142,7 @@ export default function CubeEditor() {
   }
 
   return (
-    <main className="flex min-h-dvh flex-col bg-neutral-50 text-neutral-950 selection:bg-neutral-900/10 dark:bg-[#101010] dark:text-white dark:selection:bg-white/20">
-      <header className="flex h-[68px] shrink-0 items-center justify-between border-b border-neutral-200 px-5 dark:border-white/[0.07] sm:px-8">
-        <div className="flex items-center gap-3">
-          <div className="grid size-8 grid-cols-2 gap-[3px] rounded-md bg-neutral-200 p-[5px] dark:bg-white/[0.08]">
-            <span className="rounded-[2px] bg-neutral-900 dark:bg-white" />
-            <span className="rounded-[2px] bg-neutral-500 dark:bg-white/40" />
-            <span className="rounded-[2px] bg-neutral-500 dark:bg-white/40" />
-            <span className="rounded-[2px] bg-neutral-900 dark:bg-white" />
-          </div>
-
-          <div>
-            <p className="text-sm font-semibold tracking-tight">
-              Rubik&apos;s Solver
-            </p>
-            <p className="text-[10px] tracking-[0.12em] text-neutral-500 uppercase">
-              Cube editor
-            </p>
-          </div>
-        </div>
-
-        <ThemeToggle />
-      </header>
-
+    <main className="flex flex-1 flex-col bg-neutral-50 text-neutral-950 selection:bg-neutral-900/10 dark:bg-[#101010] dark:text-white dark:selection:bg-white/20">
       <div className="mx-auto grid w-full max-w-[1440px] flex-1 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px]">
         <section className="relative flex min-h-[440px] flex-col border-b border-neutral-200 dark:border-white/[0.07] lg:min-h-0 lg:border-r lg:border-b-0">
           <div className="absolute left-6 top-6 z-10">
