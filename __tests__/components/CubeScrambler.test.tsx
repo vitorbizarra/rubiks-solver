@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import type { CubeFace, CubeState } from "@/lib/cube-types";
@@ -50,6 +50,17 @@ function sceneCube(): CubeState {
 	return JSON.parse(screen.getByTestId("cube-scene").dataset.cube!);
 }
 
+function scrambleMoves(): string[] {
+	return within(screen.getByRole("group", { name: "Scramble moves" }))
+		.getAllByRole("button")
+		.map((button) => button.textContent ?? "");
+}
+
+async function findScrambleMoves(): Promise<string[]> {
+	await screen.findByRole("group", { name: "Scramble moves" });
+	return scrambleMoves();
+}
+
 function mockFetchResponse(body: unknown, ok = true) {
 	return vi.fn().mockResolvedValue({ ok, json: async () => body });
 }
@@ -71,7 +82,7 @@ describe("CubeScrambler", () => {
 		expect(screen.getByRole("heading", { name: "Scramble a cube" })).toBeDefined();
 		expect(sceneCube()).toEqual(createSolvedCube());
 		expect(screen.getByTestId("cube-scene").dataset.interactive).toBe("false");
-		expect(screen.queryByTestId("scramble-notation")).toBeNull();
+		expect(screen.queryByRole("group", { name: "Scramble moves" })).toBeNull();
 	});
 
 	it("defaults to 20 moves and lets the user pick another length", async () => {
@@ -106,8 +117,8 @@ describe("CubeScrambler", () => {
 		render(<CubeScrambler />);
 		await user.click(screen.getByRole("button", { name: "Generate scramble" }));
 
-		expect(await screen.findByTestId("scramble-notation")).toBeDefined();
-		expect(screen.getByTestId("scramble-notation").textContent).toBe("R U F'");
+		expect(await findScrambleMoves()).toEqual(["R", "U", "F'"]);
+		expect(screen.queryByText("R U F'")).toBeNull();
 		expect(
 			screen.getByRole("heading", { name: "Scrambling your cube" })
 		).toBeDefined();
@@ -144,13 +155,13 @@ describe("CubeScrambler", () => {
 
 		render(<CubeScrambler />);
 		await user.click(screen.getByRole("button", { name: "Generate scramble" }));
-		await screen.findByTestId("scramble-notation");
+		await findScrambleMoves();
 		await user.click(screen.getByRole("button", { name: "Next" }));
 
 		await user.click(screen.getByRole("button", { name: "New scramble" }));
 
 		expect(await screen.findByText("0 / 2 completed")).toBeDefined();
-		expect(screen.getByTestId("scramble-notation").textContent).toBe("R U");
+		expect(scrambleMoves()).toEqual(["R", "U"]);
 	});
 
 	it("copies the notation to the clipboard", async () => {
@@ -194,7 +205,7 @@ describe("CubeScrambler", () => {
 		expect(
 			await screen.findByText("Failed to generate a scramble.")
 		).toBeDefined();
-		expect(screen.queryByTestId("scramble-notation")).toBeNull();
+		expect(screen.queryByRole("group", { name: "Scramble moves" })).toBeNull();
 	});
 
 	it("falls back to generic messages", async () => {
@@ -231,6 +242,6 @@ describe("CubeScrambler", () => {
 			resolve({ ok: true, json: async () => SCRAMBLE });
 		});
 
-		expect(await screen.findByTestId("scramble-notation")).toBeDefined();
+		expect(await findScrambleMoves()).toEqual(SCRAMBLE.moves);
 	});
 });

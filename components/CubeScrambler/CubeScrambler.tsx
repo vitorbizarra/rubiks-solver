@@ -190,32 +190,19 @@ export default function CubeScrambler() {
 
           {result && (
             <>
-              <div className="mt-6 rounded-lg border border-neutral-200 p-3 dark:border-white/[0.07]">
-                <div className="flex items-center justify-between">
-                  <p className="text-[10px] tracking-[0.15em] text-neutral-500 uppercase">
-                    Notation
-                  </p>
-
+              <MovePlayback
+                title="Scramble"
+                headerAction={
                   <button
                     type="button"
                     onClick={handleCopy}
+                    title="Copy scramble"
                     className="flex items-center gap-1.5 rounded-md px-2 py-1 text-[11px] font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-400 dark:hover:bg-white/[0.06] dark:hover:text-white"
                   >
                     {copied ? <Check size={12} /> : <Copy size={12} />}
                     {copied ? "Copied" : "Copy"}
                   </button>
-                </div>
-
-                <p
-                  data-testid="scramble-notation"
-                  className="mt-2 font-mono text-sm leading-relaxed break-words"
-                >
-                  {result.scramble}
-                </p>
-              </div>
-
-              <MovePlayback
-                title="Scramble"
+                }
                 moves={result.moves}
                 currentIndex={currentMoveIndex}
                 onChange={setCurrentMoveIndex}

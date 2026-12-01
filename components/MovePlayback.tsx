@@ -3,9 +3,12 @@ import {
   ChevronRight,
   RotateCcw,
 } from "lucide-react";
+import type { ReactNode } from "react";
 
 type MovePlaybackProps = {
   title: string;
+  /** Optional control rendered next to the progress counter. */
+  headerAction?: ReactNode;
   moves: string[];
   currentIndex: number;
   onChange: (index: number) => void;
@@ -22,6 +25,7 @@ type MovePlaybackProps = {
  */
 export default function MovePlayback({
   title,
+  headerAction,
   moves,
   currentIndex,
   onChange,
@@ -38,9 +42,13 @@ export default function MovePlayback({
           {title}
         </p>
 
-        <span className="text-xs tabular-nums text-neutral-500">
-          {currentIndex} / {moves.length} completed
-        </span>
+        <div className="flex items-center gap-2">
+          <span className="text-xs tabular-nums text-neutral-500">
+            {currentIndex} / {moves.length} completed
+          </span>
+
+          {headerAction}
+        </div>
       </div>
 
       {moves.length === 0 ? (
@@ -103,7 +111,11 @@ export default function MovePlayback({
 
       {moves.length > 0 && (
         <>
-          <div className="mt-4 flex flex-wrap gap-2">
+          <div
+            role="group"
+            aria-label={`${title} moves`}
+            className="mt-4 flex flex-wrap gap-2"
+          >
             {moves.map((move, index) => (
               <button
                 key={`${move}-${index}`}
